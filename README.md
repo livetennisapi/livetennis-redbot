@@ -49,14 +49,17 @@ Then try:
 | `[p]tennis match <id>` | FREE | Detail for one match (IDs are shown in list output) |
 | `[p]tennis player <name>` | FREE | Player search (name, country, ranking) |
 | `[p]tennis h2h <p1> vs <p2>` | BASIC+ or any History plan | Head-to-head record between two players, spanning the 1968–2022 results archive plus completed matches from 2023 on |
-| `[p]tennis rankings [system]` | PRO | Top 10 of an official ranking table (`atp`, `wta`, `itf_jt`, `itf_mt`, `itf_wt`) |
+| `[p]tennis rankings [system]` | ULTRA¹ | Top 10 of an official ranking table (`atp`, `wta`, `itf_jt`, `itf_mt`, `itf_wt`) |
 | `[p]tennis status` | — | API health check (no key needed) |
 | `[p]tennisset apikey <key>` | — | Set the API key (owner only) |
+
+¹ ULTRA since 30 December 2026. A Pro subscription that was active when the change took effect keeps these while it runs.
 
 `tour` is one of `atp`, `wta`, `challenger`, `itf`, `juniors`.
 
 Gated commands degrade gracefully: on a lower tier the bot replies with a
-short upgrade note instead of an error dump.
+short upgrade note instead of an error dump. The note names the plan the API
+names in its answer, or says "a higher plan" when it names none.
 
 ## Quotas
 
@@ -67,12 +70,14 @@ short upgrade note instead of an error dump.
 | PRO | 300 | 10,000 | $29.99/mo |
 | ULTRA | 600 | 500,000 | $99.99/mo |
 
+PRO is the BASIC data with 10,000 calls a day and 300 a minute.
+
 The free API tier allows 30 requests/minute and 100/day. The cog is entirely
 query-driven — it makes **no** background requests — and caches list responses
 for 60 seconds, so identical queries within a minute cost nothing. There is
 deliberately no auto-posting/score-follow loop. Note that 100/day is easy to
 exhaust on an active server (roughly 100 distinct commands across the whole
-day); for busy servers the BASIC tier ($9.99/mo, 1,000/day) is recommended.
+day). A paid plan raises the daily cap.
 If a key gets throttled for chronically exceeding its daily cap, the bot says
 so and shows when access resumes.
 

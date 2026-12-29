@@ -4,6 +4,21 @@ All notable changes to the LiveTennis cog are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-30
+
+### Changed
+- `[p]tennis rankings` needs ULTRA. The rankings listing moved from PRO to ULTRA
+  on 30 December 2026. A Pro subscription that was active when the change took effect
+  keeps these while it runs.
+- PRO is the BASIC data with 10,000 calls a day and 300 a minute.
+- The upgrade note on a 403 names the plan the API names in its answer
+  (`upgrade_tier`). When the answer names none, it says "a higher plan". The
+  cog no longer hard-codes a plan per command.
+
+### Removed
+- The README line that recommended BASIC for busy servers. A paid plan raises
+  the daily cap, and the README now says only that.
+
 ## [1.1.0] - 2026-08-07
 
 First versioned release: the cog version now lives in `livetennis/info.json`
