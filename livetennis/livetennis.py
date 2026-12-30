@@ -34,19 +34,31 @@ COLOR_COMPLETED = discord.Color.dark_grey()
 COLOR_ERROR = discord.Color.red()
 
 # Per-feature 403 messages: gated commands degrade into a short upgrade note
-# in the same voice, never an error dump.
-UPGRADE_MSG = (
-    "Completed-match listings need the BASIC tier ($9.99/mo) or any History "
-    f"plan — upgrade at <{UPGRADE_URL}>"
-)
-H2H_UPGRADE_MSG = (
-    "Head-to-head needs the BASIC tier ($9.99/mo) or any History plan — "
-    f"upgrade at <{UPGRADE_URL}>"
-)
-RANKINGS_UPGRADE_MSG = (
-    f"Rankings listings need the PRO tier ($29.99/mo) — upgrade at <{UPGRADE_URL}>"
-)
-GENERIC_UPGRADE_MSG = f"This data needs a higher plan — upgrade at <{UPGRADE_URL}>"
+# in the same voice, never an error dump. ``{plan}`` is filled from the API's
+# 403 body (``upgrade_tier``), so the note names a plan only when the API did.
+UPGRADE_MSG = "Completed-match listings need {plan} or any History plan. Upgrade at <{url}>"
+H2H_UPGRADE_MSG = "Head-to-head needs {plan} or any History plan. Upgrade at <{url}>"
+RANKINGS_UPGRADE_MSG = "Rankings listings need {plan}. Upgrade at <{url}>"
+GENERIC_UPGRADE_MSG = "This data needs {plan}. Upgrade at <{url}>"
+
+# The plans a 403 body may name in ``upgrade_tier``, with their monthly price.
+PLAN_PRICES = {"FREE": "$0", "BASIC": "$9.99/mo", "PRO": "$29.99/mo", "ULTRA": "$99.99/mo"}
+
+
+def named_plan(body: Dict[str, Any]) -> Optional[str]:
+    """The plan a 403 body names in ``upgrade_tier``, upper-cased, if known."""
+    value = body.get("upgrade_tier")
+    if not isinstance(value, str):
+        return None
+    plan = value.strip().upper()
+    return plan if plan in PLAN_PRICES else None
+
+
+def upgrade_message(template: str, body: Dict[str, Any]) -> str:
+    """Fill an upgrade note. It names a plan only when the API named one."""
+    plan = named_plan(body)
+    needs = f"the {plan} plan ({PLAN_PRICES[plan]})" if plan else "a higher plan"
+    return template.format(plan=needs, url=UPGRADE_URL)
 
 
 # ---------------------------------------------------------------------------
@@ -349,7 +361,7 @@ class LiveTennis(commands.Cog):
     """Live tennis scores, matches and player lookups from livetennisapi.com."""
 
     __author__ = "Live Tennis API"
-    __version__ = "1.1.0"
+    __version__ = "1.1.1"
 
     def __init__(self, bot: Red):
         self.bot = bot
@@ -426,7 +438,7 @@ class LiveTennis(commands.Cog):
                         "(unauthorized). Please check it and set it again."
                     )
                 if resp.status == 403:
-                    raise ApiError(upgrade_msg)
+                    raise ApiError(upgrade_message(upgrade_msg, await self._error_body(resp)))
                 if resp.status == 429:
                     raise ApiError(self._rate_limit_message(
                         await self._error_body(resp),
@@ -681,7 +693,7 @@ class LiveTennis(commands.Cog):
         """Top 10 of an official ranking table.
 
         Systems: atp, wta, itf_jt, itf_mt, itf_wt.
-        Needs the PRO tier ($29.99/mo); on a lower tier the bot replies
+        Needs the ULTRA tier ($99.99/mo). On a lower tier the bot replies
         with an upgrade note.
         """
         system = system.lower().strip()
